@@ -24,8 +24,11 @@ def create_app(db_path=None):
 
     @app.route('/')
     def index():
+        q = request.args.get('q', '')
         with get_db(app) as conn:
-            students = conn.execute('SELECT * FROM students ORDER BY id').fetchall()
+            students = conn.execute(
+                'SELECT * FROM students WHERE name LIKE ? ORDER BY id', ('%' + q + '%',)
+            ).fetchall()
         return render_template('index.html', students=students, version=VERSION)
 
     @app.route('/add', methods=['POST'])

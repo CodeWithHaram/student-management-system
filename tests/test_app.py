@@ -43,3 +43,10 @@ def test_delete_student(client):
     client.post('/delete/1')
     response = client.get('/')
     assert b'Hoor Ul Ain' not in response.data
+
+def test_search_student(client):
+    add_student(client)
+    response = client.get('/?q=Hoor')
+    assert b'Hoor Ul Ain' in response.data
+    response = client.get('/?q=Nobody')
+    assert b'Hoor Ul Ain' not in response.data
