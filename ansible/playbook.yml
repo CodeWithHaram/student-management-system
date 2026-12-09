@@ -1,0 +1,39 @@
+---
+- name: Configure environment for Student Management System
+  hosts: local
+  vars:
+    app_dir: "{{ ansible_env.HOME }}/student-app-env"
+
+  tasks:
+    - name: Install required dependencies
+      become: true
+      ansible.builtin.apt:
+        name:
+          - git
+          - curl
+          - python3-venv
+          - python3-pip
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Configure application environment file
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/app.env"
+        content: |
+          APP_NAME=StudentManagementSystem
+          APP_PORT=5000
+          DB_PATH=/data/students.db
+        mode: "0644"
+
+    - name: Create virtualenv and install Flask
+      ansible.builtin.pip:
+        name: flask
+        virtualenv: "{{ app_dir }}/venv"
+        virtualenv_command: python3 -m venv
