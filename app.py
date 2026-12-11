@@ -2,7 +2,7 @@ import os
 import sqlite3
 from flask import Flask, request, redirect, url_for, render_template
 
-VERSION = '1.0'
+VERSION = '2.0'
 
 
 def get_db(app):

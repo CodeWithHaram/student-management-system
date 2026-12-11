@@ -1,11 +1,14 @@
 output "container_name" {
-  value = docker_container.web.name
+  description = "Name of the running container"
+  value       = docker_container.web.name
+}
+
+output "container_id" {
+  description = "ID of the running container"
+  value       = docker_container.web.id
 }
 
 output "access_url" {
-  value = "http://localhost:${var.external_port}"
-}
-
-output "image_id" {
-  value = docker_image.nginx.image_id
+  description = "URL to open in the browser"
+  value       = "http://localhost:${var.external_port}"
 }

@@ -1,5 +1,5 @@
 variable "image_name" {
-  description = "Docker image to run"
+  description = "Docker image to deploy"
   type        = string
   default     = "nginx:alpine"
 }
@@ -7,11 +7,17 @@ variable "image_name" {
 variable "container_name" {
   description = "Name of the container"
   type        = string
-  default     = "tf-nginx-server"
+  default     = "sms-nginx"
+}
+
+variable "network_name" {
+  description = "Name of the Docker network"
+  type        = string
+  default     = "sms-network"
 }
 
 variable "external_port" {
-  description = "Host port (use 8081 to avoid clashing with the app on 5000)"
+  description = "Host port exposed to the browser"
   type        = number
-  default     = 8081
+  default     = 8080
 }
