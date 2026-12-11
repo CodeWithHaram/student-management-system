@@ -1,39 +1,48 @@
 ---
-- name: Configure environment for Student Management System
+- name: Configure Student Management System environment
   hosts: local
+  become: true
   vars:
-    app_dir: "{{ ansible_env.HOME }}/student-app-env"
+    app_dir: /opt/student-mgmt
+    app_env: production
+    app_port: 5000
 
   tasks:
-    - name: Install required dependencies
-      become: true
+    - name: Install system dependencies
       ansible.builtin.apt:
         name:
+          - python3
+          - python3-pip
+          - python3-venv
           - git
           - curl
-          - python3-venv
-          - python3-pip
         state: present
         update_cache: true
         cache_valid_time: 3600
 
     - name: Create application directory
       ansible.builtin.file:
-        path: "{{ app_dir }}"
+        path: '{{ app_dir }}'
         state: directory
-        mode: "0755"
+        mode: '0755'
 
-    - name: Configure application environment file
+    - name: Copy requirements file
       ansible.builtin.copy:
-        dest: "{{ app_dir }}/app.env"
-        content: |
-          APP_NAME=StudentManagementSystem
-          APP_PORT=5000
-          DB_PATH=/data/students.db
-        mode: "0644"
+        src: '{{ playbook_dir }}/../requirements.txt'
+        dest: '{{ app_dir }}/requirements.txt'
+        mode: '0644'
 
-    - name: Create virtualenv and install Flask
+    - name: Create application environment file
+      ansible.builtin.copy:
+        dest: '{{ app_dir }}/.env'
+        mode: '0644'
+        content: |
+          APP_ENV={{ app_env }}
+          APP_PORT={{ app_port }}
+          DATABASE={{ app_dir }}/students.db
+
+    - name: Install Python packages in a virtual environment
       ansible.builtin.pip:
-        name: flask
-        virtualenv: "{{ app_dir }}/venv"
+        requirements: '{{ app_dir }}/requirements.txt'
+        virtualenv: '{{ app_dir }}/venv'
         virtualenv_command: python3 -m venv
